@@ -27,7 +27,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        string header = $"## {DateTime.Now:yyyy-MM-dd HH:mm:ss} — {title}";
+        string header = $"## {DateTime.Now:yyyy-MM-dd HH:mm} — {title}";
         string entry = $"{header}{Environment.NewLine}{body}";
         string existing = File.Exists(_filePath) ? File.ReadAllText(_filePath, Encoding.UTF8).Trim() : string.Empty;
         string updated = string.IsNullOrEmpty(existing)
