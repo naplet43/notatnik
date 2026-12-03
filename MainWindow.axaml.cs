@@ -50,16 +50,16 @@ public partial class MainWindow : Window
         string header = $"## {DateTime.Now:yyyy-MM-dd HH:mm} — {title}";
         string entry = string.IsNullOrEmpty(body) ? header : $"{header}\n{body}";
 
-        string existing = File.Exists(_filePath)
-            ? File.ReadAllText(_filePath, Encoding.UTF8).Replace("\r\n", "\n").Trim()
-            : string.Empty;
-
-        string updated = string.IsNullOrEmpty(existing)
-            ? entry + "\n"
-            : entry + "\n\n" + existing + "\n";
-
         try
         {
+            string existing = File.Exists(_filePath)
+                ? File.ReadAllText(_filePath, Encoding.UTF8).Replace("\r\n", "\n").Trim()
+                : string.Empty;
+
+            string updated = string.IsNullOrEmpty(existing)
+                ? entry + "\n"
+                : entry + "\n\n" + existing + "\n";
+
             File.WriteAllText(_filePath, updated, new UTF8Encoding(false));
             StatusText.Text = "Zapisano";
             TitleBox.Text = string.Empty;
