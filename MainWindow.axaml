@@ -19,6 +19,7 @@
                  TextWrapping="Wrap" />
 
         <Button Name="SaveButton" Content="Zapisz" Click="OnSaveClick" HorizontalAlignment="Left" />
+        <TextBlock Name="StatusText" />
 
         <TextBlock Text="Zapisane notatki:" />
         <ListBox Name="NotesList" Height="180" />

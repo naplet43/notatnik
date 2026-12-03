@@ -58,11 +58,18 @@ public partial class MainWindow : Window
             ? entry + "\n"
             : entry + "\n\n" + existing + "\n";
 
-        File.WriteAllText(_filePath, updated, new UTF8Encoding(false));
-
-        TitleBox.Text = string.Empty;
-        ContentBox.Text = string.Empty;
-        LoadNotes();
+        try
+        {
+            File.WriteAllText(_filePath, updated, new UTF8Encoding(false));
+            StatusText.Text = "Zapisano";
+            TitleBox.Text = string.Empty;
+            ContentBox.Text = string.Empty;
+            LoadNotes();
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Nie udało się zapisać: {ex.Message}";
+        }
     }
 
     private void LoadNotes()
