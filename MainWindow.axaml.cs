@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
@@ -8,8 +9,8 @@ namespace notatnik;
 
 public partial class MainWindow : Window
 {
-    private readonly string _filePath = Path.Combine(Environment.CurrentDirectory, "notes.txt");
-    private readonly List<string> _titles = new();
+    private readonly string _filePath = Path.Combine(Environment.CurrentDirectory, "notatki.md");
+    private readonly List<string> _headers = new();
 
     public MainWindow()
     {
@@ -26,30 +27,34 @@ public partial class MainWindow : Window
             return;
         }
 
-        string block = $"=== {title} ==={Environment.NewLine}{body}{Environment.NewLine}---{Environment.NewLine}";
-        File.AppendAllText(_filePath, block);
-        _titles.Add(title);
+        string header = $"## {DateTime.Now:yyyy-MM-dd HH:mm:ss} — {title}";
+        string entry = $"{header}{Environment.NewLine}{body}";
+        string existing = File.Exists(_filePath) ? File.ReadAllText(_filePath, Encoding.UTF8).Trim() : string.Empty;
+        string updated = string.IsNullOrEmpty(existing)
+            ? entry + Environment.NewLine
+            : entry + Environment.NewLine + Environment.NewLine + existing + Environment.NewLine;
+
+        File.WriteAllText(_filePath, updated, new UTF8Encoding(false));
 
         TitleBox.Text = string.Empty;
         ContentBox.Text = string.Empty;
-        NotesList.ItemsSource = _titles.ToArray();
+        LoadNotes();
     }
 
     private void LoadNotes()
     {
-        if (!File.Exists(_filePath))
+        _headers.Clear();
+        if (File.Exists(_filePath))
         {
-            return;
-        }
-
-        foreach (string line in File.ReadAllLines(_filePath))
-        {
-            if (line.StartsWith("=== ") && line.EndsWith(" ==="))
+            foreach (string line in File.ReadAllLines(_filePath, Encoding.UTF8))
             {
-                _titles.Add(line.Substring(4, line.Length - 8));
+                if (line.StartsWith("## "))
+                {
+                    _headers.Add(line.Substring(3));
+                }
             }
         }
 
-        NotesList.ItemsSource = _titles.ToArray();
+        NotesList.ItemsSource = _headers.ToArray();
     }
 }
