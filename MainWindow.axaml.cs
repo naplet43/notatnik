@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Text.Json;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
@@ -10,8 +8,8 @@ namespace notatnik;
 
 public partial class MainWindow : Window
 {
-    private readonly string _filePath = Path.Combine(AppContext.BaseDirectory, "notes.json");
-    private readonly List<NoteEntry> _notes = new();
+    private readonly string _filePath = Path.Combine(Environment.CurrentDirectory, "notes.txt");
+    private readonly List<string> _titles = new();
 
     public MainWindow()
     {
@@ -28,13 +26,13 @@ public partial class MainWindow : Window
             return;
         }
 
-        _notes.Add(new NoteEntry(DateTime.Now, title, body));
-        string json = JsonSerializer.Serialize(_notes, new JsonSerializerOptions { WriteIndented = true });
-        File.WriteAllText(_filePath, json);
+        string block = $"=== {title} ==={Environment.NewLine}{body}{Environment.NewLine}---{Environment.NewLine}";
+        File.AppendAllText(_filePath, block);
+        _titles.Add(title);
 
         TitleBox.Text = string.Empty;
         ContentBox.Text = string.Empty;
-        RefreshList();
+        NotesList.ItemsSource = _titles.ToArray();
     }
 
     private void LoadNotes()
@@ -44,20 +42,14 @@ public partial class MainWindow : Window
             return;
         }
 
-        string json = File.ReadAllText(_filePath);
-        List<NoteEntry>? loaded = JsonSerializer.Deserialize<List<NoteEntry>>(json);
-        if (loaded is not null)
+        foreach (string line in File.ReadAllLines(_filePath))
         {
-            _notes.Clear();
-            _notes.AddRange(loaded);
-            RefreshList();
+            if (line.StartsWith("=== ") && line.EndsWith(" ==="))
+            {
+                _titles.Add(line.Substring(4, line.Length - 8));
+            }
         }
-    }
 
-    private void RefreshList()
-    {
-        NotesList.ItemsSource = _notes.Select(n => $"{n.CreatedAt:yyyy-MM-dd HH:mm} - {n.Title}").ToArray();
+        NotesList.ItemsSource = _titles.ToArray();
     }
-
-    private sealed record NoteEntry(DateTime CreatedAt, string Title, string Body);
 }
