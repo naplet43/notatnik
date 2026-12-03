@@ -9,7 +9,7 @@ namespace notatnik;
 
 public partial class MainWindow : Window
 {
-    private readonly string _filePath = Path.Combine(Environment.CurrentDirectory, "notatki.md");
+    private readonly string _filePath = ResolveNotesPath();
     private readonly List<string> _headers = new();
 
     public MainWindow()
@@ -18,21 +18,45 @@ public partial class MainWindow : Window
         LoadNotes();
     }
 
+    private static string ResolveNotesPath()
+    {
+        DirectoryInfo? dir = new(AppContext.BaseDirectory);
+        while (dir is not null)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "notatnik.csproj")))
+            {
+                return Path.Combine(dir.FullName, "notatki.md");
+            }
+            dir = dir.Parent;
+        }
+
+        return Path.Combine(Environment.CurrentDirectory, "notatki.md");
+    }
+
     private void OnSaveClick(object? sender, RoutedEventArgs e)
     {
-        string title = TitleBox.Text?.Trim() ?? string.Empty;
-        string body = ContentBox.Text?.Trim() ?? string.Empty;
+        string title = (TitleBox.Text ?? string.Empty).Replace("\r", " ").Replace("\n", " ").Trim();
+        string body = (ContentBox.Text ?? string.Empty).Replace("\r\n", "\n").TrimEnd();
         if (string.IsNullOrEmpty(title) && string.IsNullOrEmpty(body))
         {
             return;
         }
 
+        if (string.IsNullOrEmpty(title))
+        {
+            title = "Bez tytułu";
+        }
+
         string header = $"## {DateTime.Now:yyyy-MM-dd HH:mm} — {title}";
-        string entry = $"{header}{Environment.NewLine}{body}";
-        string existing = File.Exists(_filePath) ? File.ReadAllText(_filePath, Encoding.UTF8).Trim() : string.Empty;
+        string entry = string.IsNullOrEmpty(body) ? header : $"{header}\n{body}";
+
+        string existing = File.Exists(_filePath)
+            ? File.ReadAllText(_filePath, Encoding.UTF8).Replace("\r\n", "\n").Trim()
+            : string.Empty;
+
         string updated = string.IsNullOrEmpty(existing)
-            ? entry + Environment.NewLine
-            : entry + Environment.NewLine + Environment.NewLine + existing + Environment.NewLine;
+            ? entry + "\n"
+            : entry + "\n\n" + existing + "\n";
 
         File.WriteAllText(_filePath, updated, new UTF8Encoding(false));
 
@@ -48,7 +72,7 @@ public partial class MainWindow : Window
         {
             foreach (string line in File.ReadAllLines(_filePath, Encoding.UTF8))
             {
-                if (line.StartsWith("## "))
+                if (line.StartsWith("## ", StringComparison.Ordinal))
                 {
                     _headers.Add(line.Substring(3));
                 }
