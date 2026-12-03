@@ -2,8 +2,25 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="500"
+        Width="600" Height="500"
+        WindowStartupLocation="CenterScreen"
         x:Class="notatnik.MainWindow"
-        Title="notatnik">
-    Welcome to Avalonia!
+        Title="Notatnik">
+    <StackPanel Spacing="12" Margin="20">
+        <TextBlock Text="Tytuł:" />
+        <TextBox Name="TitleBox" PlaceholderText="Wpisz tytuł notatki" />
+
+        <TextBlock Text="Treść:" />
+        <TextBox Name="ContentBox"
+                 PlaceholderText="Wpisz treść notatki"
+                 AcceptsReturn="True"
+                 Height="120"
+                 TextWrapping="Wrap" />
+
+        <Button Name="SaveButton" Content="Zapisz" Click="OnSaveClick" HorizontalAlignment="Left" />
+
+        <TextBlock Text="Zapisane notatki:" />
+        <ListBox Name="NotesList" Height="180" />
+    </StackPanel>
 </Window>
